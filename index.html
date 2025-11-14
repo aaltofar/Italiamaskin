@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bjartonlinis Italia-maskin</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Arial', sans-serif;
+  overflow: hidden;
+}
+
+.bakgrunn {
+  background-image: url('bakgrunn.jpg');
+  background-size: cover;
+  background-position: center;
+  min-height: 100vh;
+  position: relative;
+}
+
+.stortNavn {
+  font-family: 'Impact', 'Arial Black', sans-serif;
+  font-size: 68px;
+  font-weight: bold;
+  text-align: center;
+  color: #fff;
+  text-shadow: 3px 3px 6px rgba(0,0,0,0.8);
+  padding: 20px;
+  margin-top: 50px;
+  letter-spacing: 2px;
+}
+
+input[type="text"] {
+  padding: 10px;
+  border: 2px solid #333;
+  border-radius: 5px;
+}
+
+.roundbutton {
+  padding: 15px 30px;
+  font-size: 1.2em;
+  font-weight: bold;
+  background-color: #d32f2f;
+  color: white;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.roundbutton:hover {
+  background-color: #b71c1c;
+}
+
+.roundbutton:active {
+  transform: scale(0.98);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+</style>
+</head>
+
+<body>
+  <div id="spansk" class="bakgrunn">
+    <form name="navn" id="navnForm" style="text-align: center; padding:140px 0 0 0;">
+      <input type="text" id="navnInput" name="navn" placeholder="DITT NAVN" maxlength="36" style="text-transform:uppercase; text-align:center; font-size:2em; font-weight:bold; width:500px; max-width:90%;"/>
+      <br/>
+      <br/>
+      <div id="sendInn" style="padding:0 0 10px 0;">
+        <button type="submit" class="roundbutton" id="submit_btn">FÅ DITT NYE NAVN!</button>
+      </div>
+    </form>
+
+    <div id="bigname" class="stortNavn"></div>
+
+    <div id="skjema" style="font-family: 'arial'; position:absolute; top:520px; font-size: 12px; text-decoration:none; color:#fff; left:10px; border:0;">
+      <a href="http://www.regjeringen.no/nb/dep/jd/dok/Veiledninger_brosjyrer/2002/meldingsskjema-for-navneendring.html?id=450610" target="_blank" style="text-decoration:none; color:#fff;">Meldingsskjema for navneendring</a>
+    </div>
+  </div>
+
+<script>
+// Navnegenerator - Italia-maskin
+
+// Random mellomnavn
+const randomNavn = ["TORTELLINI","SPAGHETTINI","PAULANER","ITALIANO", "SAGENINI", "BERLUSCONI", "ROMA", "MILANO", "PIZZERIA","DA VINCI","MONA LISA","NAPOLITANA", "MUSSOLINI","MAFIASO", "SECILIA","SARDINIA","BOLOGNA","PIZZA", "PISA", "BOTTICELLI", "MICHELANGELO","DONATELLA", "RAPHAEL", "PAVAROTTI", "DATASUPPORTO", "FERRARI", "LAMBORGHINI", "DOLCE GABBANA", "ESPRESSO", "LASAGNA", "FOCACCIA", "GELATO", "SI SI", "PASTA", "PIAZZA", "VINO","PER FAVORE", "BUONGIORNO", "PESCE", "EMPATICO", "SIMPATICO", "DE NIRO", "SPERANZA", "AMORE", "CONFIDARE", "ENTUSIASMARE","PANINI", "CIAO!", "BUENO SERA", "BENVENUTA", "COME STAI", "E TU","BENE","GRAZIE", "PREGO", "LOCO", "NON MOLTO", "BUANO NOTTE", "POCO LOCO", "MI SONE PERSO", "TROVARE", "VADA DRITTO", "QUANTO COSTA", "MI SCUSI", "PERMESSO", "VENGA", "MC MILAN", "GRANDE", "CONGRATULAZIONI", "MI SCUSI", "NON CAPISCO", "CATTICO", "SI", "NO", "SBRIGATI", "TI AMO", "UNO DUE TRE", "QUATTRO", "BIANCO", "ROSSO", "SANGIOVESE", "TOSCANA", "TUTTI FRUTTI", "COSA NOSTRA", "TAGLIATELLE", "ROSINI"];
+
+// Ending for fornavn
+const nyEnding = {"A":"ALINI", "B":"BOLINI","C":"COLINI","D":"DOLINI","E":"OLINI","F":"FOLINI","G":"GOLINI","H":"HOLINI","I":"ILINI","J":"JOLINI","K":"KOLINI","L":"LINI", "M":"MOLINI","N":"NOLINI","O":"OLINI","P":"POLINI","Q":"QOLINI","R":"RINI","S":"SOLINI","T":"TOLINI","U":"ULINI", "V":"VOLINI", "W":"WOLINI","X":"XOLINI", "Y":"YOLINI","Z":"ZOLINI", "Æ":"ÆLINI", "Ø":"ØLINI", "Å":"ÅLINI"};
+
+// Ending for etternavn
+const etterEnding = {"A":"ORAMA", "B":"BORAMA","C":"CORAMA","D":"DORAMA","E":"ORAMA","F":"FIORAMA","G":"GORAMA","H":"HORINI","I":"IORAMA","J":"JORINI","K":"KORAMA","L":"LORAMA", "M":"MORINI","N":"NORAMA","O":"ORAMA","P":"PORINI","Q":"QORAMA","R":"RAMA","S":"SORINI","T":"TORAMA","U":"URAMA", "V":"VORINI", "W":"WORAMA","X":"XORINI", "Y":"YORINI","Z":"ZORAMA", "Æ":"ÆRAMA", "Ø":"ORAMA", "Å":"ORAMA"};
+
+function lagNyttNavn(event) {
+  if (event) {
+    event.preventDefault();
+  }
+
+  const navnInput = document.getElementById('navnInput');
+  let navn = navnInput.value.toUpperCase().trim();
+
+  // Sjekk at navn ikke er tomt
+  if (navn === "" || navn === "DITT NAVN") {
+    return;
+  }
+
+  // Bytt norske vokaler
+  const byttVokalerArray = {"Æ":"A", "Ø":"O", "Å":"A"};
+  for (let val in byttVokalerArray) {
+    navn = navn.replace(new RegExp(val, "g"), byttVokalerArray[val]);
+  }
+
+  // Finn fornavn
+  let fornavn = navn.split(/\s+/)[0];
+  let sisteBokstavIFornavn = fornavn.substring(fornavn.length - 1);
+  fornavn = fornavn.slice(0, -1);
+
+  // Finn etternavn hvis det finnes
+  let etternavn = "";
+  let sisteBokstavIEtternavn = "";
+  if (navn.indexOf(' ') >= 0) {
+    etternavn = navn.substr(navn.lastIndexOf(" ") + 1);
+    sisteBokstavIEtternavn = etternavn.substring(etternavn.length - 1);
+    etternavn = etternavn.slice(0, -1);
+  }
+
+  // Legg til ending på fornavn
+  for (let val in nyEnding) {
+    if (sisteBokstavIFornavn === val) {
+      sisteBokstavIFornavn = nyEnding[val];
+      break;
+    }
+  }
+
+  // Legg til ending på etternavn hvis det finnes
+  if (sisteBokstavIEtternavn) {
+    for (let val in etterEnding) {
+      if (sisteBokstavIEtternavn === val) {
+        sisteBokstavIEtternavn = etterEnding[val];
+        break;
+      }
+    }
+  }
+
+  // Velg random mellomnavn
+  const r = Math.floor(Math.random() * randomNavn.length);
+  const randomMellomnavn = randomNavn[r] || "LOS";
+
+  // Bygg nytt navn
+  let nyttNavn;
+  if (navn.indexOf(' ') >= 0) {
+    nyttNavn = fornavn + sisteBokstavIFornavn + " " + randomMellomnavn + " " + etternavn + sisteBokstavIEtternavn;
+  } else {
+    nyttNavn = fornavn + sisteBokstavIFornavn + " " + randomMellomnavn;
+  }
+
+  // Vis resultatet
+  const bignameEl = document.getElementById('bigname');
+  bignameEl.textContent = nyttNavn;
+  bignameEl.classList.add('animate-in');
+
+  // Fjern animasjon etter den er ferdig så den kan kjøres igjen
+  setTimeout(() => {
+    bignameEl.classList.remove('animate-in');
+  }, 500);
+}
+
+// Event listeners
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('navnForm');
+  const navnInput = document.getElementById('navnInput');
+
+  // Håndter form submit
+  form.addEventListener('submit', lagNyttNavn);
+
+  // Fjern placeholder ved fokus
+  navnInput.addEventListener('focus', function() {
+    if (this.value === 'DITT NAVN') {
+      this.value = '';
+    }
+  });
+
+  // Legg tilbake placeholder ved blur hvis tomt
+  navnInput.addEventListener('blur', function() {
+    if (this.value.trim() === '') {
+      this.placeholder = 'DITT NAVN';
+    }
+  });
+});
+</script>
+
+</body>
+</html>
